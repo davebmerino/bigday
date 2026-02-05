@@ -1,0 +1,50 @@
+{
+  "test_run_timestamp": "2026-02-05T12:38:21.452627",
+  "total_tests": 7,
+  "passed_tests": 6,
+  "success_rate": "85.7%",
+  "results": [
+    {
+      "test": "API Root Endpoint",
+      "passed": true,
+      "details": "",
+      "timestamp": "2026-02-05T12:38:20.782744"
+    },
+    {
+      "test": "RSVP Validation (Empty Data)",
+      "passed": true,
+      "details": "",
+      "timestamp": "2026-02-05T12:38:20.824706"
+    },
+    {
+      "test": "RSVP Validation (Invalid Email)",
+      "passed": true,
+      "details": "",
+      "timestamp": "2026-02-05T12:38:20.873671"
+    },
+    {
+      "test": "RSVP Submission (Single Guest)",
+      "passed": true,
+      "details": "",
+      "timestamp": "2026-02-05T12:38:21.169640"
+    },
+    {
+      "test": "RSVP Submission (Multiple Guests)",
+      "passed": true,
+      "details": "",
+      "timestamp": "2026-02-05T12:38:21.369487"
+    },
+    {
+      "test": "Get RSVP Submissions",
+      "passed": true,
+      "details": "Retrieved 2 submissions",
+      "timestamp": "2026-02-05T12:38:21.417020"
+    },
+    {
+      "test": "CORS Headers",
+      "passed": false,
+      "details": "Missing headers: ['Access-Control-Allow-Origin', 'Access-Control-Allow-Methods']",
+      "timestamp": "2026-02-05T12:38:21.451807"
+    }
+  ]
+}
