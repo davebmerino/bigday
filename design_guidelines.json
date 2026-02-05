@@ -1,0 +1,108 @@
+{
+  "design_identity": {
+    "name": "Earthy Luxury Wedding",
+    "tone": "Timeless, Organic, Intimate, Serene",
+    "core_philosophy": "Digital Stationery - The site should feel like a high-end printed invite.",
+    "visual_enhancers": {
+      "texture": "Use a subtle noise/grain overlay (opacity 0.03) on all solid backgrounds to mimic paper.",
+      "glassmorphism": "Use 'Crystal Glass' effect for overlays (bg-white/70, backdrop-blur-md, border-white/20).",
+      "shadows": "Soft, diffuse shadows (shadow-[0_8px_30px_rgb(0,0,0,0.04)]) to create depth without heaviness."
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": "#F0F2EF",
+      "primary_text": "#2E372B",
+      "secondary_text": "#4F5D4A",
+      "accent_gold": "#B7A46A",
+      "soft_green": "#8E9A86",
+      "deep_green": "#2E372B",
+      "white": "#FFFFFF"
+    },
+    "usage_rules": {
+      "body_bg": "background (#F0F2EF)",
+      "headings": "deep_green (#2E372B)",
+      "body_text": "secondary_text (#4F5D4A)",
+      "cta_primary": "accent_gold (#B7A46A) with white text",
+      "cta_secondary": "transparent with deep_green border",
+      "borders": "soft_green (#8E9A86) with 20% opacity",
+      "forbidden": "Do not use pure black (#000000) or standard blue links."
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Playfair Display, serif",
+      "weights": ["400", "600"],
+      "tracking": "tracking-tight",
+      "usage": "All section titles, hero text."
+    },
+    "body": {
+      "family": "Manrope, sans-serif",
+      "weights": ["300", "400", "500"],
+      "tracking": "tracking-wide",
+      "usage": "Paragraphs, form labels, navigation."
+    },
+    "accent": {
+      "family": "Pinyon Script, cursive",
+      "usage": "Names (Bride & Groom), 'You are invited', and small decorative labels."
+    },
+    "installation": "Import from Google Fonts: @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Pinyon+Script&family=Playfair+Display:wght@400;600&display=swap');"
+  },
+  "layout_strategies": {
+    "hero_section": {
+      "style": "Full Bleed Editorial",
+      "structure": "Background image covers 100vh. Content is centered or bottom-right in a 'Glass' card.",
+      "elements": "Large 'You Are Invited' (Script), Couple Names (Display), Date/Time (Sans)."
+    },
+    "details_grid": {
+      "style": "Bento Grid (Soft)",
+      "structure": "Grid of cards for Story, Venue, Schedule. Use rounded-2xl corners.",
+      "spacing": "Gap-6 or Gap-8. Generous padding inside cards (p-8)."
+    },
+    "rsvp_form": {
+      "style": "The Physical Card",
+      "structure": "A centered white container with shadow-2xl, looking like a paper invite on a desk.",
+      "inputs": "Underline style (border-b border-stone-300) or clean minimal fields. No heavy gray backgrounds."
+    }
+  },
+  "components": {
+    "Button": {
+      "base": "rounded-full px-8 py-3 transition-all duration-300 font-medium tracking-wide",
+      "variants": {
+        "primary": "bg-[#B7A46A] text-white hover:bg-[#A39158] hover:-translate-y-0.5 shadow-md",
+        "outline": "border border-[#2E372B] text-[#2E372B] hover:bg-[#2E372B] hover:text-white"
+      }
+    },
+    "Input": {
+      "base": "bg-transparent border-b border-[#8E9A86] focus:border-[#B7A46A] focus:outline-none py-2 px-0 text-[#2E372B] placeholder:text-[#8E9A86]/60 transition-colors"
+    },
+    "Card": {
+      "base": "bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-white/40"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_couple": "https://images.unsplash.com/photo-1611326292624-fac38ebb041e?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "hero_couple_alt": "https://images.unsplash.com/photo-1698897050888-c18a15b6703e?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "venue_main": "https://images.pexels.com/photos/14703685/pexels-photo-14703685.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "details_texture": "https://images.unsplash.com/photo-1648237940646-8f0086c782aa?crop=entropy&cs=srgb&fm=jpg&q=85"
+    },
+    "icons": "Use 'lucide-react'. Style: Stroke width 1.5px (thin and elegant)."
+  },
+  "motion": {
+    "page_transition": "Fade up (opacity 0 -> 1, y 20 -> 0) with 0.5s duration.",
+    "scroll_reveal": "Staggered fade-in for grid items.",
+    "hover": "Subtle scale (1.02) for images, color shift for text."
+  },
+  "functionality": {
+    "rsvp_logic": "Dynamic 'Add Guest' button must clone the guest form fields. Use a state array of guest objects.",
+    "validation": "Ensure email format and required fields are checked before submission.",
+    "notifications": "Mock the email notification on submission for MVP."
+  },
+  "universal_guidelines": [
+    "Do not use gradients.",
+    "Do not center everything - use asymmetry for interest, but center the Hero for impact.",
+    "Ensure 3:1 contrast for all text.",
+    "Add data-testid to all interactive elements."
+  ]
+}
