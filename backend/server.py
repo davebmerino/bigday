@@ -1,15 +1,16 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import asyncio
+import resend
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +20,168 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Resend configuration
+resend.api_key = os.environ.get('RESEND_API_KEY')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+RECIPIENT_EMAIL = os.environ.get('RECIPIENT_EMAIL', 'wedding@example.com')
+
 # Create the main app without a prefix
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 
 # Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class GuestInfo(BaseModel):
+    name: str
+    email: EmailStr
+    contact: str
+    status: str  # "coming" or "not_coming"
+
+
+class RSVPSubmission(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    primary_guest: GuestInfo
+    additional_guests: List[GuestInfo] = []
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
+class RSVPRequest(BaseModel):
+    primary_guest: GuestInfo
+    additional_guests: List[GuestInfo] = []
+
+
+# Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Wedding Website API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.post("/rsvp", response_model=RSVPSubmission)
+async def submit_rsvp(request: RSVPRequest):
+    try:
+        # Create RSVP submission
+        rsvp_dict = request.model_dump()
+        rsvp_obj = RSVPSubmission(**rsvp_dict)
+        
+        # Convert to dict and serialize datetime to ISO string for MongoDB
+        doc = rsvp_obj.model_dump()
+        doc['timestamp'] = doc['timestamp'].isoformat()
+        
+        # Save to database
+        await db.rsvp_submissions.insert_one(doc)
+        logger.info(f"RSVP saved for {rsvp_obj.primary_guest.name}")
+        
+        # Prepare email content
+        total_guests = 1 + len(rsvp_obj.additional_guests)
+        coming_count = sum(
+            1 for g in [rsvp_obj.primary_guest] + rsvp_obj.additional_guests 
+            if g.status == "coming"
+        )
+        
+        guests_html = f"""
+        <div style="margin: 20px 0; padding: 15px; background: #F0F2EF; border-radius: 8px;">
+            <h3 style="color: #2E372B; margin: 0 0 10px 0;">Primary Guest</h3>
+            <p style="margin: 5px 0;"><strong>Name:</strong> {rsvp_obj.primary_guest.name}</p>
+            <p style="margin: 5px 0;"><strong>Email:</strong> {rsvp_obj.primary_guest.email}</p>
+            <p style="margin: 5px 0;"><strong>Contact:</strong> {rsvp_obj.primary_guest.contact}</p>
+            <p style="margin: 5px 0;"><strong>Status:</strong> <span style="color: {'#4F5D4A' if rsvp_obj.primary_guest.status == 'coming' else '#B7A46A'};">{rsvp_obj.primary_guest.status.replace('_', ' ').title()}</span></p>
+        </div>
+        """
+        
+        if rsvp_obj.additional_guests:
+            for idx, guest in enumerate(rsvp_obj.additional_guests, 1):
+                guests_html += f"""
+                <div style="margin: 20px 0; padding: 15px; background: #F0F2EF; border-radius: 8px;">
+                    <h3 style="color: #2E372B; margin: 0 0 10px 0;">Additional Guest {idx}</h3>
+                    <p style="margin: 5px 0;"><strong>Name:</strong> {guest.name}</p>
+                    <p style="margin: 5px 0;"><strong>Email:</strong> {guest.email}</p>
+                    <p style="margin: 5px 0;"><strong>Contact:</strong> {guest.contact}</p>
+                    <p style="margin: 5px 0;"><strong>Status:</strong> <span style="color: {'#4F5D4A' if guest.status == 'coming' else '#B7A46A'};">{guest.status.replace('_', ' ').title()}</span></p>
+                </div>
+                """
+        
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <style>
+                body {{ font-family: 'Arial', sans-serif; line-height: 1.6; color: #2E372B; }}
+                .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+                .header {{ background: #4F5D4A; color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }}
+                .content {{ background: white; padding: 30px; border: 1px solid #D9D4C8; border-radius: 0 0 8px 8px; }}
+                .summary {{ background: #B7A46A; color: white; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center; }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1 style="margin: 0; font-size: 28px;">New RSVP Submission</h1>
+                </div>
+                <div class="content">
+                    <div class="summary">
+                        <h2 style="margin: 0; font-size: 20px;">{coming_count} of {total_guests} guest(s) attending</h2>
+                    </div>
+                    
+                    {guests_html}
+                    
+                    <p style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #D9D4C8; color: #8E9A86; font-size: 14px;">
+                        Submitted on {rsvp_obj.timestamp.strftime('%B %d, %Y at %I:%M %p')}
+                    </p>
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        
+        # Send email notification asynchronously
+        email_params = {
+            "from": SENDER_EMAIL,
+            "to": [RECIPIENT_EMAIL],
+            "subject": f"New RSVP: {rsvp_obj.primary_guest.name} + {len(rsvp_obj.additional_guests)} guest(s)",
+            "html": html_content
+        }
+        
+        try:
+            await asyncio.to_thread(resend.Emails.send, email_params)
+            logger.info(f"Email notification sent to {RECIPIENT_EMAIL}")
+        except Exception as e:
+            logger.error(f"Failed to send email: {str(e)}")
+            # Don't fail the request if email fails
+        
+        return rsvp_obj
+        
+    except Exception as e:
+        logger.error(f"Error submitting RSVP: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/rsvp", response_model=List[RSVPSubmission])
+async def get_rsvp_submissions():
+    try:
+        # Exclude MongoDB's _id field from the query results
+        submissions = await db.rsvp_submissions.find({}, {"_id": 0}).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for submission in submissions:
+            if isinstance(submission['timestamp'], str):
+                submission['timestamp'] = datetime.fromisoformat(submission['timestamp'])
+        
+        return submissions
+    except Exception as e:
+        logger.error(f"Error fetching RSVPs: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -77,12 +194,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
