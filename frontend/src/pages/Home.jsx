@@ -48,7 +48,7 @@ const Home = () => {
       </section>
 
       {/* Our Story Section */}
-      <section className="py-20 px-4 max-w-4xl mx-auto" data-testid="our-story-section">
+      <section className="py-20 px-4 max-w-6xl mx-auto" data-testid="our-story-section">
         <div className="text-center mb-12">
           <Heart className="w-8 h-8 text-wedding-warm fill-wedding-warm mx-auto mb-4" />
           <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
@@ -56,19 +56,33 @@ const Home = () => {
           </h2>
           <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
         </div>
-        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
-          <p className="font-manrope text-wedding-main text-lg leading-relaxed mb-6">
-            Our love story began on a beautiful spring day in 2018, when fate brought us together at a mutual friend's gathering. 
-            From that first conversation, we knew there was something special between us.
-          </p>
-          <p className="font-manrope text-wedding-main text-lg leading-relaxed mb-6">
-            Through years of adventures, laughter, and unwavering support for each other, our bond has only grown stronger. 
-            We've traveled the world together, built a home filled with love, and created countless memories that we'll cherish forever.
-          </p>
-          <p className="font-manrope text-wedding-main text-lg leading-relaxed">
-            Now, we're thrilled to begin this next chapter of our journey together, and we couldn't imagine celebrating 
-            without the people who mean the most to us. Thank you for being part of our story.
-          </p>
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          {/* Image on Left */}
+          <div className="order-2 md:order-1">
+            <div className="aspect-[4/5] rounded-xl overflow-hidden shadow-xl">
+              <img 
+                src="https://images.unsplash.com/photo-1698897050888-c18a15b6703e?crop=entropy&cs=srgb&fm=jpg&q=85" 
+                alt="Couple photo"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+          
+          {/* Text on Right */}
+          <div className="order-1 md:order-2 bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+            <p className="font-manrope text-wedding-main text-lg leading-relaxed mb-6">
+              Our love story began on a beautiful spring day in 2018, when fate brought us together at a mutual friend's gathering. 
+              From that first conversation, we knew there was something special between us.
+            </p>
+            <p className="font-manrope text-wedding-main text-lg leading-relaxed mb-6">
+              Through years of adventures, laughter, and unwavering support for each other, our bond has only grown stronger. 
+              We've traveled the world together, built a home filled with love, and created countless memories that we'll cherish forever.
+            </p>
+            <p className="font-manrope text-wedding-main text-lg leading-relaxed">
+              Now, we're thrilled to begin this next chapter of our journey together, and we couldn't imagine celebrating 
+              without the people who mean the most to us. Thank you for being part of our story.
+            </p>
+          </div>
         </div>
       </section>
 
