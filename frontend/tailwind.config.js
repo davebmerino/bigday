@@ -54,20 +54,22 @@ module.exports = {
                                 '5': 'hsl(var(--chart-5))'
                         },
                         wedding: {
-                                bg: '#F0F2EF',
-                                primary: '#F4F3EF',
-                                main: '#4F5D4A',
-                                secondary: '#D9D4C8',
-                                deep: '#2E372B',
+                                bg: '#F5F5F0',
+                                primary: '#8B9D83',
+                                main: '#6B7F63',
+                                secondary: '#E8E6DC',
+                                deep: '#4A5D45',
                                 muted: '#FFFFFF',
-                                warm: '#B7A46A',
-                                soft: '#8E9A86'
+                                warm: '#B8A67D',
+                                soft: '#9BAA92',
+                                cream: '#FAF9F6'
                         }
                 },
                 fontFamily: {
                         playfair: ['Playfair Display', 'serif'],
                         manrope: ['Manrope', 'sans-serif'],
-                        script: ['Pinyon Script', 'cursive']
+                        script: ['Pinyon Script', 'cursive'],
+                        cormorant: ['Cormorant Garamond', 'serif']
                 },
                 keyframes: {
                         'accordion-down': {

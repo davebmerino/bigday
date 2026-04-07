@@ -24,8 +24,8 @@ const Landing = () => {
         <div className="glass-card rounded-2xl p-8 md:p-12 max-w-2xl w-full text-center shadow-2xl">
           {/* Heart Icon */}
           <div className="flex justify-center mb-6">
-            <div className="bg-wedding-warm/20 p-4 rounded-full">
-              <Heart className="w-8 h-8 text-wedding-warm fill-wedding-warm" />
+            <div className="bg-wedding-primary/20 p-4 rounded-full">
+              <Heart className="w-8 h-8 text-wedding-primary fill-wedding-primary" />
             </div>
           </div>
 
@@ -39,11 +39,11 @@ const Landing = () => {
 
           {/* Divider */}
           <div className="flex items-center justify-center my-6">
-            <div className="h-px w-20 bg-wedding-soft"></div>
+            <div className="h-px w-20 bg-wedding-primary"></div>
             <div className="mx-4">
-              <Heart className="w-4 h-4 text-wedding-warm fill-wedding-warm" />
+              <Heart className="w-4 h-4 text-wedding-primary fill-wedding-primary" />
             </div>
-            <div className="h-px w-20 bg-wedding-soft"></div>
+            <div className="h-px w-20 bg-wedding-primary"></div>
           </div>
 
           {/* Couple Names */}
@@ -71,7 +71,7 @@ const Landing = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
               onClick={() => navigate('/rsvp')}
-              className="btn-primary bg-wedding-warm text-white px-8 py-3 rounded-full font-medium tracking-wide shadow-md hover:bg-wedding-warm/90"
+              className="btn-primary bg-wedding-primary text-white px-8 py-3 rounded-full font-medium tracking-wide shadow-md hover:bg-wedding-main"
               data-testid="rsvp-button"
             >
               RSVP

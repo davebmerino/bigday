@@ -1,9 +1,37 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
-import { Heart, MapPin, Clock, Calendar, Shirt, Mail, Phone } from 'lucide-react';
+import { Heart, MapPin, Clock, Calendar, Shirt, Mail, Phone, Church, UtensilsCrossed } from 'lucide-react';
 
 const Home = () => {
-  const schedule = [
+  const navigate = useNavigate();
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  // Wedding date - Update this to your actual wedding date
+  const weddingDate = new Date('2024-06-15T16:00:00');
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const difference = weddingDate - new Date();
+      
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60)
+        });
+      }
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const timeline = [
     { time: '3:30 PM', event: 'Guest Arrival', description: 'Welcome drinks and light refreshments' },
     { time: '4:00 PM', event: 'Ceremony', description: 'Exchange of vows in the garden' },
     { time: '5:00 PM', event: 'Cocktail Hour', description: 'Celebrate with drinks and canapés' },
@@ -28,7 +56,7 @@ const Home = () => {
       <div className="grain-overlay fixed inset-0 pointer-events-none"></div>
 
       {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden" data-testid="hero-section">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -38,38 +66,419 @@ const Home = () => {
           <div className="absolute inset-0 bg-wedding-deep/40"></div>
         </div>
         <div className="relative z-10 text-center text-white px-4">
-          <h1 className="font-playfair text-5xl md:text-7xl font-semibold mb-4 text-shadow" data-testid="home-title">
-            Our Wedding
-          </h1>
-          <p className="font-manrope text-xl md:text-2xl tracking-wide">
+          <h1 className="font-script text-5xl md:text-7xl mb-4 text-shadow" data-testid="home-title">
             [Groom] & [Bride]
+          </h1>
+          <p className="font-cormorant text-xl md:text-2xl tracking-widest uppercase">
+            Are Getting Married
           </p>
         </div>
       </section>
 
-      {/* Our Story Section */}
-      <section className="py-20 px-4 max-w-6xl mx-auto" data-testid="our-story-section">
-        <div className="text-center mb-12">
-          <Heart className="w-8 h-8 text-wedding-warm fill-wedding-warm mx-auto mb-4" />
-          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
-            Our Story
+      {/* Countdown Section */}
+      <section className="py-16 px-4 bg-wedding-bg/50" data-testid="countdown-section">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="font-cormorant text-3xl md:text-4xl font-light text-wedding-deep mb-12 tracking-widest uppercase">
+            Days Before We Say "I Do"
           </h2>
-          <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            <div className="bg-white/80 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-wedding-primary/20">
+              <div className="text-4xl md:text-6xl font-playfair font-semibold text-wedding-primary" data-testid="countdown-days">{timeLeft.days}</div>
+              <div className="text-sm md:text-base font-manrope text-wedding-deep mt-2 uppercase tracking-wider">Days</div>
+            </div>
+            <div className="bg-white/80 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-wedding-primary/20">
+              <div className="text-4xl md:text-6xl font-playfair font-semibold text-wedding-primary" data-testid="countdown-hours">{timeLeft.hours}</div>
+              <div className="text-sm md:text-base font-manrope text-wedding-deep mt-2 uppercase tracking-wider">Hours</div>
+            </div>
+            <div className="bg-white/80 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-wedding-primary/20">
+              <div className="text-4xl md:text-6xl font-playfair font-semibold text-wedding-primary" data-testid="countdown-minutes">{timeLeft.minutes}</div>
+              <div className="text-sm md:text-base font-manrope text-wedding-deep mt-2 uppercase tracking-wider">Minutes</div>
+            </div>
+            <div className="bg-white/80 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-wedding-primary/20">
+              <div className="text-4xl md:text-6xl font-playfair font-semibold text-wedding-primary" data-testid="countdown-seconds">{timeLeft.seconds}</div>
+              <div className="text-sm md:text-base font-manrope text-wedding-deep mt-2 uppercase tracking-wider">Seconds</div>
+            </div>
+          </div>
         </div>
-        <div className="grid md:grid-cols-2 gap-8 items-center">
-          {/* Image on Left */}
-          <div className="order-2 md:order-1">
-            <div className="aspect-[4/5] rounded-xl overflow-hidden shadow-xl">
+      </section>
+
+      {/* Save the Date Calendar Section */}
+      <section className="py-16 px-4" data-testid="calendar-section">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div className="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-script text-4xl text-wedding-deep mb-2 text-center">Save the Date</h3>
+              <p className="font-cormorant text-xl text-center text-wedding-main mb-6">JUNE 2024</p>
+              <div className="grid grid-cols-7 gap-2 text-center">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, i) => (
+                  <div key={i} className="font-manrope text-xs font-medium text-wedding-soft uppercase">{day}</div>
+                ))}
+                {[null, null, null, null, null, null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map((date, i) => (
+                  <div 
+                    key={i} 
+                    className={`p-2 text-sm font-manrope ${
+                      date === 15 
+                        ? 'bg-wedding-primary text-white rounded-full font-bold' 
+                        : date ? 'text-wedding-deep' : ''
+                    }`}
+                  >
+                    {date || ''}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="relative h-[400px] rounded-xl overflow-hidden shadow-xl">
               <img 
                 src="https://images.unsplash.com/photo-1698897050888-c18a15b6703e?crop=entropy&cs=srgb&fm=jpg&q=85" 
-                alt="Couple photo"
+                alt="Couple"
                 className="w-full h-full object-cover"
               />
             </div>
           </div>
-          
-          {/* Text on Right */}
-          <div className="order-1 md:order-2 bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+        </div>
+      </section>
+
+      {/* Ceremony and Reception Section */}
+      <section className="py-20 px-4 bg-wedding-bg/30" data-testid="ceremony-reception-section">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <MapPin className="w-8 h-8 text-wedding-primary mx-auto mb-4" />
+            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
+              Ceremony & Reception
+            </h2>
+            <div className="h-px w-24 bg-wedding-primary mx-auto"></div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Ceremony */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl overflow-hidden shadow-lg border border-wedding-secondary/30">
+              <div className="h-48 overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1519167758481-83f29da8c43a?crop=entropy&cs=srgb&fm=jpg&q=85" 
+                  alt="Church"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <Church className="w-6 h-6 text-wedding-primary" />
+                  <h3 className="font-playfair text-2xl font-semibold text-wedding-deep">Ceremony</h3>
+                </div>
+                <div className="space-y-3 text-wedding-main font-manrope">
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">Saturday, June 15, 2024</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">4:00 PM - 5:00 PM</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">The Garden Estate</p>
+                      <p className="text-sm text-wedding-soft">123 Celebration Lane<br />Beverly Hills, CA 90210</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <a 
+                    href="https://maps.google.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-block bg-wedding-primary text-white px-6 py-2 rounded-full font-medium text-sm hover:bg-wedding-main transition-colors"
+                    data-testid="ceremony-map-link"
+                  >
+                    View on Map
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Reception */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl overflow-hidden shadow-lg border border-wedding-secondary/30">
+              <div className="h-48 overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?crop=entropy&cs=srgb&fm=jpg&q=85" 
+                  alt="Reception"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <UtensilsCrossed className="w-6 h-6 text-wedding-primary" />
+                  <h3 className="font-playfair text-2xl font-semibold text-wedding-deep">Reception</h3>
+                </div>
+                <div className="space-y-3 text-wedding-main font-manrope">
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">Saturday, June 15, 2024</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">6:30 PM - 11:00 PM</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-wedding-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium">The Grand Ballroom</p>
+                      <p className="text-sm text-wedding-soft">The Garden Estate<br />123 Celebration Lane, Beverly Hills, CA</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <a 
+                    href="https://maps.google.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-block bg-wedding-primary text-white px-6 py-2 rounded-full font-medium text-sm hover:bg-wedding-main transition-colors"
+                    data-testid="reception-map-link"
+                  >
+                    View on Map
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Wedding Day Timeline */}
+      <section className="py-20 px-4" data-testid="timeline-section">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <Clock className="w-8 h-8 text-wedding-primary mx-auto mb-4" />
+            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
+              Wedding Day Timeline
+            </h2>
+            <div className="h-px w-24 bg-wedding-primary mx-auto"></div>
+          </div>
+
+          <div className="space-y-4">
+            {timeline.map((item, index) => (
+              <div 
+                key={index}
+                className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-wedding-secondary/30 hover:shadow-xl transition-shadow"
+                data-testid={`timeline-item-${index}`}
+              >
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  <div className="md:w-24 flex-shrink-0">
+                    <span className="font-playfair text-lg font-semibold text-wedding-primary">{item.time}</span>
+                  </div>
+                  <div className="h-px md:h-12 md:w-px bg-wedding-primary md:mx-4"></div>
+                  <div className="flex-1">
+                    <h4 className="font-playfair text-xl font-semibold text-wedding-deep mb-1">{item.event}</h4>
+                    <p className="font-manrope text-wedding-soft text-sm">{item.description}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Dress Code Section */}
+      <section className="py-20 px-4 bg-wedding-bg/30" data-testid="dress-code-section">
+        <div className="max-w-3xl mx-auto text-center">
+          <Shirt className="w-8 h-8 text-wedding-primary mx-auto mb-4" />
+          <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
+            Dress Code
+          </h2>
+          <div className="h-px w-24 bg-wedding-primary mx-auto mb-8"></div>
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+            <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Garden Formal</h3>
+            <p className="font-manrope text-wedding-main text-lg leading-relaxed">
+              We invite you to dress in your finest garden formal attire. Think flowing dresses, elegant suits, 
+              and spring-inspired colors. Ladies, feel free to wear floral prints and pastels. Gentlemen, 
+              a suit and tie in light, breathable fabrics would be perfect. Please note that the ceremony 
+              will be held outdoors on grass, so choose your footwear accordingly.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Entourage Section */}
+      <section className="py-20 px-4" data-testid="entourage-section">
+        <div className="max-w-6xl mx-auto">
+          {/* Photo above section */}
+          <div className="relative h-64 mb-12 rounded-xl overflow-hidden shadow-xl">
+            <img 
+              src="https://images.unsplash.com/photo-1519741497674-611481863552?crop=entropy&cs=srgb&fm=jpg&q=85" 
+              alt="Entourage"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-wedding-deep/40 flex items-center justify-center">
+              <h2 className="font-script text-5xl md:text-7xl text-white text-shadow">Entourage</h2>
+            </div>
+          </div>
+
+          <div className="space-y-12">
+            {/* Parents */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-cormorant text-3xl text-wedding-deep mb-6 text-center tracking-wider">Parents of the Couple</h3>
+              <div className="grid md:grid-cols-2 gap-8">
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Parents of the Groom</h4>
+                  <p className="font-manrope text-wedding-main">Mr. & Mrs. [Groom's Parents]</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Parents of the Bride</h4>
+                  <p className="font-manrope text-wedding-main">Mr. & Mrs. [Bride's Parents]</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Sponsors */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-cormorant text-3xl text-wedding-deep mb-6 text-center tracking-wider">Primary Sponsors</h3>
+              <div className="grid md:grid-cols-2 gap-8">
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Ninongs</h4>
+                  <ul className="space-y-2 font-manrope text-wedding-main">
+                    <li>Mr. [Name]</li>
+                    <li>Mr. [Name]</li>
+                    <li>Mr. [Name]</li>
+                    <li>Mr. [Name]</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Ninangs</h4>
+                  <ul className="space-y-2 font-manrope text-wedding-main">
+                    <li>Mrs. [Name]</li>
+                    <li>Mrs. [Name]</li>
+                    <li>Mrs. [Name]</li>
+                    <li>Mrs. [Name]</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Till Death Do Us Part Collage */}
+      <section className="py-20 px-4 bg-wedding-bg/30" data-testid="collage-section">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="font-script text-5xl md:text-7xl text-wedding-deep text-center mb-12">Till Death Do Us Part</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {galleryImages.slice(0, 3).map((image, index) => (
+              <div 
+                key={index}
+                className="aspect-square overflow-hidden rounded-xl shadow-lg"
+              >
+                <img 
+                  src={image} 
+                  alt={`Collage ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Gentle Reminders Section */}
+      <section className="py-20 px-4" data-testid="reminders-section">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="font-script text-5xl md:text-6xl text-wedding-deep text-center mb-12">Gentle Reminders</h2>
+          <div className="space-y-6">
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Children</h3>
+              <p className="font-manrope text-wedding-main leading-relaxed">
+                To allow all of our guests to celebrate without distraction, we respectfully request that the 
+                wedding reception be an adults-only event. Thank you for your understanding.
+              </p>
+            </div>
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Unplugged Ceremony</h3>
+              <p className="font-manrope text-wedding-main leading-relaxed">
+                We are having an unplugged ceremony, meaning we kindly ask you to put away your phones and cameras. 
+                We want everyone to be fully in the moment with us. Don't worry—our photographer will capture everything 
+                so you can relive the memories with us later!
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* RSVP Section with Photo */}
+      <section className="py-20 px-4 bg-wedding-bg/30" data-testid="rsvp-cta-section">
+        <div className="max-w-6xl mx-auto">
+          <div className="relative rounded-xl overflow-hidden shadow-2xl">
+            <div className="absolute inset-0">
+              <img 
+                src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?crop=entropy&cs=srgb&fm=jpg&q=85" 
+                alt="RSVP"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-wedding-deep/60"></div>
+            </div>
+            <div className="relative z-10 text-center py-20 px-4 text-white">
+              <h2 className="font-script text-5xl md:text-7xl mb-6">R.S.V.P</h2>
+              <p className="font-cormorant text-xl md:text-2xl mb-2 italic">répondez s'il vous plaît</p>
+              <p className="font-manrope text-lg mb-8 max-w-2xl mx-auto">
+                As we start this new chapter together, it would mean so much to celebrate it with the people 
+                dearest to our hearts. Kindly take a moment to complete this RSVP form to help us prepare 
+                with love and care. We can't wait to share this beautiful day with you.
+              </p>
+              <button
+                onClick={() => navigate('/rsvp')}
+                className="bg-wedding-primary text-white px-10 py-4 rounded-full font-medium text-lg hover:bg-wedding-main transition-colors shadow-lg"
+                data-testid="rsvp-cta-button"
+              >
+                Click Here to RSVP
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Our Story with Collage */}
+      <section className="py-20 px-4" data-testid="our-story-section">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <Heart className="w-8 h-8 text-wedding-primary fill-wedding-primary mx-auto mb-4" />
+            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
+              Our Story
+            </h2>
+            <div className="h-px w-24 bg-wedding-primary mx-auto"></div>
+          </div>
+
+          {/* Collage before story */}
+          <div className="grid grid-cols-3 gap-4 mb-12">
+            {galleryImages.slice(0, 3).map((image, index) => (
+              <div 
+                key={index}
+                className="aspect-square overflow-hidden rounded-xl shadow-lg transform hover:scale-105 transition-transform"
+              >
+                <img 
+                  src={image} 
+                  alt={`Story ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Photo above story */}
+          <div className="relative h-96 mb-8 rounded-xl overflow-hidden shadow-xl">
+            <img 
+              src="https://images.unsplash.com/photo-1698897050888-c18a15b6703e?crop=entropy&cs=srgb&fm=jpg&q=85" 
+              alt="Couple"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {/* Story text */}
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 md:p-12 shadow-lg border border-wedding-secondary/30">
             <p className="font-manrope text-wedding-main text-lg leading-relaxed mb-6">
               Our love story began on a beautiful spring day in 2018, when fate brought us together at a mutual friend's gathering. 
               From that first conversation, we knew there was something special between us.
@@ -86,158 +495,15 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Event Details Section */}
-      <section className="py-20 px-4 bg-wedding-primary/30" data-testid="event-details-section">
+      {/* Gallery Grid */}
+      <section className="py-20 px-4 bg-wedding-bg/30" data-testid="gallery-section">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <MapPin className="w-8 h-8 text-wedding-warm mx-auto mb-4" />
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
-              Event Details
+            <Heart className="w-8 h-8 text-wedding-primary fill-wedding-primary mx-auto mb-4" />
+            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
+              Our Gallery
             </h2>
-            <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Ceremony */}
-            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
-              <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Ceremony</h3>
-              <div className="space-y-3 text-wedding-main font-manrope">
-                <div className="flex items-start gap-3">
-                  <Calendar className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">Saturday, June 15, 2024</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">4:00 PM - 5:00 PM</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">The Garden Estate</p>
-                    <p className="text-sm text-wedding-soft">123 Celebration Lane<br />Beverly Hills, CA 90210</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6">
-                <a 
-                  href="https://maps.google.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-block bg-wedding-warm text-white px-6 py-2 rounded-full font-medium text-sm hover:bg-wedding-warm/90 transition-colors"
-                  data-testid="ceremony-map-link"
-                >
-                  View on Map
-                </a>
-              </div>
-            </div>
-
-            {/* Reception */}
-            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
-              <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Reception</h3>
-              <div className="space-y-3 text-wedding-main font-manrope">
-                <div className="flex items-start gap-3">
-                  <Calendar className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">Saturday, June 15, 2024</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">6:30 PM - 11:00 PM</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-wedding-warm mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="font-medium">The Grand Ballroom</p>
-                    <p className="text-sm text-wedding-soft">The Garden Estate<br />123 Celebration Lane, Beverly Hills, CA</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6">
-                <a 
-                  href="https://maps.google.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-block bg-wedding-warm text-white px-6 py-2 rounded-full font-medium text-sm hover:bg-wedding-warm/90 transition-colors"
-                  data-testid="reception-map-link"
-                >
-                  View on Map
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Schedule Section */}
-      <section className="py-20 px-4" data-testid="schedule-section">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <Clock className="w-8 h-8 text-wedding-warm mx-auto mb-4" />
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
-              Schedule
-            </h2>
-            <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
-          </div>
-
-          <div className="space-y-4">
-            {schedule.map((item, index) => (
-              <div 
-                key={index}
-                className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-wedding-secondary/30 hover:shadow-xl transition-shadow"
-                data-testid={`schedule-item-${index}`}
-              >
-                <div className="flex flex-col md:flex-row md:items-center gap-4">
-                  <div className="md:w-24 flex-shrink-0">
-                    <span className="font-playfair text-lg font-semibold text-wedding-warm">{item.time}</span>
-                  </div>
-                  <div className="h-px md:h-12 md:w-px bg-wedding-soft md:mx-4"></div>
-                  <div className="flex-1">
-                    <h4 className="font-playfair text-xl font-semibold text-wedding-deep mb-1">{item.event}</h4>
-                    <p className="font-manrope text-wedding-soft text-sm">{item.description}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Dress Code Section */}
-      <section className="py-20 px-4 bg-wedding-primary/30" data-testid="dress-code-section">
-        <div className="max-w-3xl mx-auto text-center">
-          <Shirt className="w-8 h-8 text-wedding-warm mx-auto mb-4" />
-          <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
-            Dress Code
-          </h2>
-          <div className="h-px w-24 bg-wedding-soft mx-auto mb-8"></div>
-          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
-            <h3 className="font-playfair text-2xl font-semibold text-wedding-deep mb-4">Garden Formal</h3>
-            <p className="font-manrope text-wedding-main text-lg leading-relaxed">
-              We invite you to dress in your finest garden formal attire. Think flowing dresses, elegant suits, 
-              and spring-inspired colors. Ladies, feel free to wear floral prints and pastels. Gentlemen, 
-              a suit and tie in light, breathable fabrics would be perfect. Please note that the ceremony 
-              will be held outdoors on grass, so choose your footwear accordingly.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Gallery Section */}
-      <section className="py-20 px-4" data-testid="gallery-section">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <Heart className="w-8 h-8 text-wedding-warm fill-wedding-warm mx-auto mb-4" />
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
-              Gallery
-            </h2>
-            <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
+            <div className="h-px w-24 bg-wedding-primary mx-auto"></div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -259,36 +525,36 @@ const Home = () => {
       </section>
 
       {/* Contact Section */}
-      <section className="py-20 px-4 bg-wedding-primary/30" data-testid="contact-section">
+      <section className="py-20 px-4" data-testid="contact-section">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
-            <Mail className="w-8 h-8 text-wedding-warm mx-auto mb-4" />
-            <h2 className="font-playfair text-4xl md:text-5xl font-semibold text-wedding-deep mb-4">
+            <Mail className="w-8 h-8 text-wedding-primary mx-auto mb-4" />
+            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-wedding-deep mb-4 tracking-wider">
               Contact Us
             </h2>
-            <div className="h-px w-24 bg-wedding-soft mx-auto"></div>
+            <div className="h-px w-24 bg-wedding-primary mx-auto"></div>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
             <p className="font-manrope text-wedding-main text-center mb-8">
               Have questions? We'd love to hear from you!
             </p>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="text-center">
-                <div className="bg-wedding-warm/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Mail className="w-6 h-6 text-wedding-warm" />
+                <div className="bg-wedding-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Mail className="w-6 h-6 text-wedding-primary" />
                 </div>
                 <h4 className="font-playfair text-lg font-semibold text-wedding-deep mb-2">Email</h4>
-                <a href="mailto:wedding@example.com" className="font-manrope text-wedding-soft hover:text-wedding-warm transition-colors">
+                <a href="mailto:wedding@example.com" className="font-manrope text-wedding-soft hover:text-wedding-primary transition-colors">
                   wedding@example.com
                 </a>
               </div>
               <div className="text-center">
-                <div className="bg-wedding-warm/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Phone className="w-6 h-6 text-wedding-warm" />
+                <div className="bg-wedding-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Phone className="w-6 h-6 text-wedding-primary" />
                 </div>
                 <h4 className="font-playfair text-lg font-semibold text-wedding-deep mb-2">Phone</h4>
-                <a href="tel:+11234567890" className="font-manrope text-wedding-soft hover:text-wedding-warm transition-colors">
+                <a href="tel:+11234567890" className="font-manrope text-wedding-soft hover:text-wedding-primary transition-colors">
                   +1 (123) 456-7890
                 </a>
               </div>
