@@ -1,12 +1,13 @@
 import requests
 import sys
 import json
+import os
 from datetime import datetime
 from typing import Dict, List, Any
 
 class WeddingAPITester:
-    def __init__(self, base_url="https://the-big-day.preview.emergentagent.com"):
-        self.base_url = base_url
+    def __init__(self, base_url=None):
+        self.base_url = base_url or os.environ.get('BACKEND_URL', 'http://localhost:8001')
         self.api_url = f"{self.base_url}/api"
         self.tests_run = 0
         self.tests_passed = 0
