@@ -327,11 +327,13 @@ const Home = () => {
               <div className="grid md:grid-cols-2 gap-8">
                 <div>
                   <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Parents of the Groom</h4>
-                  <p className="font-manrope text-wedding-main">Mr. & Mrs. [Groom's Parents]</p>
+                  <p className="font-manrope text-wedding-main">Mr. Carmelito Cunanan Collado</p>
+                  <p className="font-manrope text-wedding-main">Mrs. Editha Antazo Rivera</p>
                 </div>
                 <div>
                   <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Parents of the Bride</h4>
-                  <p className="font-manrope text-wedding-main">Mr. & Mrs. [Bride's Parents]</p>
+                  <p className="font-manrope text-wedding-main">Mr. Alan Hernaez Maqui</p>
+                  <p className="font-manrope text-wedding-main">Mrs. Lailani Añonuevo De la Peña</p>
                 </div>
               </div>
             </div>
@@ -342,22 +344,130 @@ const Home = () => {
               <div className="grid md:grid-cols-2 gap-8">
                 <div>
                   <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Ninongs</h4>
-                  <ul className="space-y-2 font-manrope text-wedding-main">
-                    <li>Mr. [Name]</li>
-                    <li>Mr. [Name]</li>
-                    <li>Mr. [Name]</li>
-                    <li>Mr. [Name]</li>
+                  <ul className="space-y-2 font-manrope text-wedding-main text-sm">
+                    <li>Mr. Julius O. Muñoz</li>
+                    <li>Mr. Ferdinand Quirante</li>
+                    <li>Mr. Edilberto Flores</li>
+                    <li>Mr. Richard Collado</li>
+                    <li>Mr. John Lynch</li>
+                    <li>Mr. Crisaldo Cervo</li>
+                    <li>Mr. Julito Hinay</li>
+                    <li>Mr. Leonardo Dela Cruz</li>
+                    <li>Mr. Robert Morado</li>
+                    <li>Mr. Roldan Valdez</li>
+                    <li>Mr. Bernie Comia</li>
                   </ul>
                 </div>
                 <div>
                   <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Ninangs</h4>
-                  <ul className="space-y-2 font-manrope text-wedding-main">
-                    <li>Mrs. [Name]</li>
-                    <li>Mrs. [Name]</li>
-                    <li>Mrs. [Name]</li>
-                    <li>Mrs. [Name]</li>
+                  <ul className="space-y-2 font-manrope text-wedding-main text-sm">
+                    <li>Mrs. Chona Dela Cruz</li>
+                    <li>Mrs. Emillete Quirante</li>
+                    <li>Mrs. Bonita Flores</li>
+                    <li>Mrs. Diana Mae Padcayan</li>
+                    <li>Ms. Helen Hernaez</li>
+                    <li>Mrs. Alejandra Cervo</li>
+                    <li>Mrs. Ma Luz Cosio</li>
+                    <li>Mrs. Reggie Milca</li>
+                    <li>Mrs. Maryniza Saclolo</li>
+                    <li>Mrs. Lagrimas Valdez</li>
+                    <li>Mrs. Marife Bryan</li>
+                    <li>Mrs. Grhema Pascua</li>
                   </ul>
                 </div>
+              </div>
+            </div>
+
+            {/* Matron of Honor & Best Man */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <div className="grid md:grid-cols-2 gap-8">
+                <div className="text-center">
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Matron of Honor</h4>
+                  <p className="font-manrope text-wedding-main">Alyssa Remieleen Maqui</p>
+                </div>
+                <div className="text-center">
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3">Best Man</h4>
+                  <p className="font-manrope text-wedding-main">Jonas Gervacio</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Bridesmaids & Groomsmen */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <div className="grid md:grid-cols-2 gap-8">
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3 text-center">Bridesmaids</h4>
+                  <ul className="space-y-2 font-manrope text-wedding-main text-sm">
+                    <li>Maureen A. Ebrada</li>
+                    <li>Lianne Maqui</li>
+                    <li>Charlene Collado</li>
+                    <li>Jovelle Ann Rañin</li>
+                    <li>Mischelle Pereda</li>
+                    <li>Vina Mae Bolado</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-xl font-semibold text-wedding-primary mb-3 text-center">Groomsmen</h4>
+                  <ul className="space-y-2 font-manrope text-wedding-main text-sm">
+                    <li>Irving James Olinares</li>
+                    <li>Christer Ramos</li>
+                    <li>Dave Merino</li>
+                    <li>Ace Aclan</li>
+                    <li>Michael Fernandez</li>
+                    <li>Marlo Maligaya</li>
+                    <li>Jovic Barandino</li>
+                    <li>Dave Edem</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Special Roles */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-cormorant text-3xl text-wedding-deep mb-6 text-center tracking-wider">Special Roles</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Ring Bearer</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Kendall Allen Olinares</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Coin Bearer</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Kalen Juan Rolle</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Candle</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Maureen A. Ebrada<br />Christer Ramos</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Veil</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Lianne Maqui<br />Dave Merino</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Bible Bearer</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Kalen Juan Rolle</p>
+                </div>
+                <div>
+                  <h4 className="font-playfair text-lg font-semibold text-wedding-primary mb-2">Cord</h4>
+                  <p className="font-manrope text-wedding-main text-sm">Charlene Collado<br />Ace Aclan</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Flower Girls */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-wedding-secondary/30">
+              <h3 className="font-cormorant text-3xl text-wedding-deep mb-6 text-center tracking-wider">Flower Girls</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <p className="font-manrope text-wedding-main text-sm">Ashera Grace Merino</p>
+                <p className="font-manrope text-wedding-main text-sm">Ina Marie Maqui</p>
+                <p className="font-manrope text-wedding-main text-sm">Mary Roxanne Junsay</p>
+                <p className="font-manrope text-wedding-main text-sm">Charmaigne Collado</p>
+                <p className="font-manrope text-wedding-main text-sm">Maria Romaigne Junsay</p>
+                <p className="font-manrope text-wedding-main text-sm">Allanie Maqui</p>
+                <p className="font-manrope text-wedding-main text-sm">Zabrina Urriza</p>
+                <p className="font-manrope text-wedding-main text-sm">Helene Bamba</p>
+                <p className="font-manrope text-wedding-main text-sm">Lordaine Maryx Figuracion</p>
+                <p className="font-manrope text-wedding-main text-sm">Macy Kielle Iguiban</p>
+                <p className="font-manrope text-wedding-main text-sm">Vallexia Suyat</p>
               </div>
             </div>
           </div>
