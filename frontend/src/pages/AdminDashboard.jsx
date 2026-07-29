@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send, BarChart3 } from 'lucide-react';
+import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send, BarChart3, Download } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -213,6 +213,94 @@ const AdminDashboard = () => {
     return sum + count;
   }, 0);
 
+  const escapeCSV = (val) => {
+    if (val === null || val === undefined) return '';
+    const str = String(val);
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const downloadCSV = (filename, csvContent) => {
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportRSVPsToCSV = () => {
+    if (rsvps.length === 0) {
+      alert('No RSVPs to export');
+      return;
+    }
+
+    const headers = ['Submission Date', 'Guest Name', 'Email', 'Contact', 'Status', 'Type', 'Related To'];
+    const rows = [headers.map(escapeCSV).join(',')];
+
+    rsvps.forEach(rsvp => {
+      const timestamp = new Date(rsvp.timestamp).toLocaleString();
+      // Primary guest
+      rows.push([
+        timestamp,
+        rsvp.primary_guest.name,
+        rsvp.primary_guest.email,
+        rsvp.primary_guest.contact,
+        rsvp.primary_guest.status === 'coming' ? 'Coming' : 'Not Coming',
+        'Primary',
+        ''
+      ].map(escapeCSV).join(','));
+
+      // Additional guests
+      (rsvp.additional_guests || []).forEach(guest => {
+        rows.push([
+          timestamp,
+          guest.name,
+          guest.email,
+          guest.contact,
+          guest.status === 'coming' ? 'Coming' : 'Not Coming',
+          'Additional',
+          rsvp.primary_guest.name
+        ].map(escapeCSV).join(','));
+      });
+    });
+
+    const dateStr = new Date().toISOString().split('T')[0];
+    downloadCSV(`wedding-rsvps-${dateStr}.csv`, rows.join('\n'));
+  };
+
+  const exportInvitesToCSV = () => {
+    if (invites.length === 0) {
+      alert('No invites to export');
+      return;
+    }
+
+    const headers = ['Name', 'Email', 'Contact', 'Number of Guests', 'Notes', 'Status', 'Email Sent', 'Opens', 'Invite URL'];
+    const rows = [headers.map(escapeCSV).join(',')];
+
+    invites.forEach(invite => {
+      rows.push([
+        invite.name,
+        invite.email || '',
+        invite.contact || '',
+        invite.number_of_guests || 1,
+        invite.notes || '',
+        invite.has_responded ? 'Responded' : 'Pending',
+        invite.email_sent ? 'Yes' : 'No',
+        invite.opened_count || 0,
+        `${window.location.origin}/${invite.id}`
+      ].map(escapeCSV).join(','));
+    });
+
+    const dateStr = new Date().toISOString().split('T')[0];
+    downloadCSV(`wedding-invites-${dateStr}.csv`, rows.join('\n'));
+  };
+
   return (
     <div className="min-h-screen bg-wedding-cream">
       <header className="bg-white/95 backdrop-blur-md shadow-sm border-b border-wedding-secondary">
@@ -316,19 +404,72 @@ const AdminDashboard = () => {
               <>
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="font-playfair text-2xl font-semibold text-wedding-deep">Guest Invites</h2>
-                  <button
-                    onClick={() => setShowAddModal(true)}
-                    className="flex items-center gap-2 bg-wedding-primary text-white px-4 py-2 rounded-lg hover:bg-wedding-main transition-colors font-manrope text-sm"
-                    data-testid="add-guest-button"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add Guest
-                  </button>
+                  <div className="flex gap-2 flex-wrap">
+                    <button
+                      onClick={exportInvitesToCSV}
+                      className="flex items-center gap-2 bg-white border-2 border-wedding-primary text-wedding-primary px-4 py-2 rounded-lg hover:bg-wedding-primary/10 transition-colors font-manrope text-sm"
+                      data-testid="export-invites-button"
+                    >
+                      <Download className="w-4 h-4" />
+                      Export
+                    </button>
+                    <button
+                      onClick={handleSendAll}
+                      disabled={sendingAll}
+                      className="flex items-center gap-2 bg-wedding-warm text-white px-4 py-2 rounded-lg hover:bg-wedding-warm/90 transition-colors font-manrope text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      data-testid="send-all-button"
+                    >
+                      {sendingAll ? (
+                        <><Loader2 className="w-4 h-4 animate-spin" /> Sending...</>
+                      ) : (
+                        <><Send className="w-4 h-4" /> Send to All</>
+                      )}
+                    </button>
+                    <label className="flex items-center gap-2 bg-white border-2 border-wedding-primary text-wedding-primary px-4 py-2 rounded-lg hover:bg-wedding-primary/10 transition-colors font-manrope text-sm cursor-pointer" data-testid="csv-import-label">
+                      {csvImporting ? (
+                        <><Loader2 className="w-4 h-4 animate-spin" /> Importing...</>
+                      ) : (
+                        <><Upload className="w-4 h-4" /> Import CSV</>
+                      )}
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={handleCSVImport}
+                        className="hidden"
+                        disabled={csvImporting}
+                        data-testid="csv-import-input"
+                      />
+                    </label>
+                    <button
+                      onClick={() => setShowAddModal(true)}
+                      className="flex items-center gap-2 bg-wedding-primary text-white px-4 py-2 rounded-lg hover:bg-wedding-main transition-colors font-manrope text-sm"
+                      data-testid="add-guest-button"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add Guest
+                    </button>
+                  </div>
+                </div>
+
+                {sendAllMessage && (
+                  <div className={`mb-4 p-3 rounded-lg text-sm font-manrope ${sendAllMessage.startsWith('✓') ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`} data-testid="send-all-message">
+                    {sendAllMessage}
+                  </div>
+                )}
+
+                {importMessage && (
+                  <div className={`mb-4 p-3 rounded-lg text-sm font-manrope ${importMessage.startsWith('✓') ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`} data-testid="import-message">
+                    {importMessage}
+                  </div>
+                )}
+
+                <div className="mb-4 p-3 bg-wedding-primary/5 border border-wedding-primary/20 rounded-lg text-xs font-manrope text-wedding-main">
+                  <strong>CSV Format:</strong> name, email, contact, number_of_guests, notes (header row required)
                 </div>
 
                 {invites.length === 0 ? (
                   <div className="text-center py-12 text-wedding-soft font-manrope">
-                    No invites yet. Click "Add Guest" to create your first invite.
+                    No invites yet. Click &quot;Add Guest&quot; to create your first invite.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -419,6 +560,16 @@ const AdminDashboard = () => {
             ) : (
               <>
                 <h2 className="font-playfair text-2xl font-semibold text-wedding-deep mb-6">RSVP Submissions</h2>
+                <div className="flex justify-end mb-4">
+                  <button
+                    onClick={exportRSVPsToCSV}
+                    className="flex items-center gap-2 bg-wedding-primary text-white px-4 py-2 rounded-lg hover:bg-wedding-main transition-colors font-manrope text-sm"
+                    data-testid="export-rsvps-button"
+                  >
+                    <Download className="w-4 h-4" />
+                    Export to CSV
+                  </button>
+                </div>
                 {rsvps.length === 0 ? (
                   <div className="text-center py-12 text-wedding-soft font-manrope">
                     No RSVP submissions yet.

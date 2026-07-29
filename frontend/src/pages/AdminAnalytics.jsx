@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, LogOut, ArrowLeft, Users, Mail, Eye, Send, TrendingUp, Loader2 } from 'lucide-react';
+import { Heart, LogOut, ArrowLeft, Users, Mail, Eye, Send, TrendingUp, Loader2, Calendar } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import axios from 'axios';
 
@@ -13,6 +13,9 @@ const AdminAnalytics = () => {
   const [invites, setInvites] = useState([]);
   const [rsvps, setRsvps] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [datePreset, setDatePreset] = useState('all');
 
   const token = localStorage.getItem('admin_token');
   const authHeader = { headers: { Authorization: `Bearer ${token}` } };
@@ -51,25 +54,84 @@ const AdminAnalytics = () => {
     navigate('/adminlogin');
   };
 
-  // Calculate stats
-  const totalComing = rsvps.reduce((sum, r) => {
+  const applyDatePreset = (preset) => {
+    setDatePreset(preset);
+    const now = new Date();
+    if (preset === 'all') {
+      setDateFrom('');
+      setDateTo('');
+    } else if (preset === '7days') {
+      const from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      setDateFrom(from.toISOString().split('T')[0]);
+      setDateTo(now.toISOString().split('T')[0]);
+    } else if (preset === '30days') {
+      const from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      setDateFrom(from.toISOString().split('T')[0]);
+      setDateTo(now.toISOString().split('T')[0]);
+    } else if (preset === '90days') {
+      const from = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+      setDateFrom(from.toISOString().split('T')[0]);
+      setDateTo(now.toISOString().split('T')[0]);
+    }
+  };
+
+  // Filter data by date range
+  const inDateRange = (dateStr) => {
+    if (!dateFrom && !dateTo) return true;
+    if (!dateStr) return false;
+    const date = new Date(dateStr);
+    if (dateFrom && date < new Date(dateFrom)) return false;
+    if (dateTo) {
+      const endDate = new Date(dateTo);
+      endDate.setHours(23, 59, 59);
+      if (date > endDate) return false;
+    }
+    return true;
+  };
+
+  const filteredInvites = useMemo(() => 
+    invites.filter(i => inDateRange(i.created_at)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [invites, dateFrom, dateTo]
+  );
+
+  const filteredRsvps = useMemo(() => 
+    rsvps.filter(r => inDateRange(r.timestamp)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rsvps, dateFrom, dateTo]
+  );
+
+  // Use filtered data for all calculations
+  const displayInvites = filteredInvites;
+  const displayRsvps = filteredRsvps;
+
+  // Calculate stats from filtered data
+  const totalComing = displayRsvps.reduce((sum, r) => {
     let count = r.primary_guest.status === 'coming' ? 1 : 0;
     count += (r.additional_guests || []).filter(g => g.status === 'coming').length;
     return sum + count;
   }, 0);
 
-  const totalNotComing = rsvps.reduce((sum, r) => {
+  const totalNotComing = displayRsvps.reduce((sum, r) => {
     let count = r.primary_guest.status === 'not_coming' ? 1 : 0;
     count += (r.additional_guests || []).filter(g => g.status === 'not_coming').length;
     return sum + count;
   }, 0);
 
-  const responseRate = stats?.total_invites > 0
-    ? Math.round((stats.responded / stats.total_invites) * 100)
+  const filteredStats = {
+    total_invites: displayInvites.length,
+    responded: displayInvites.filter(i => i.has_responded).length,
+    opened: displayInvites.filter(i => (i.opened_count || 0) > 0).length,
+    emails_sent: displayInvites.filter(i => i.email_sent).length,
+    total_rsvps: displayRsvps.length
+  };
+
+  const responseRate = filteredStats.total_invites > 0
+    ? Math.round((filteredStats.responded / filteredStats.total_invites) * 100)
     : 0;
 
-  const openRate = stats?.emails_sent > 0
-    ? Math.round((stats.opened / stats.emails_sent) * 100)
+  const openRate = filteredStats.emails_sent > 0
+    ? Math.round((filteredStats.opened / filteredStats.emails_sent) * 100)
     : 0;
 
   // Chart data
@@ -149,29 +211,86 @@ const AdminAnalytics = () => {
           <p className="font-manrope text-wedding-soft">Track your invitations, responses, and engagement</p>
         </div>
 
+        {/* Date Range Filter */}
+        <div className="bg-white rounded-xl p-4 shadow-lg border border-wedding-secondary/30 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center gap-4">
+            <div className="flex items-center gap-2 text-wedding-deep">
+              <Calendar className="w-5 h-5 text-wedding-primary" />
+              <span className="font-manrope font-medium text-sm">Date Range:</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { key: 'all', label: 'All Time' },
+                { key: '7days', label: 'Last 7 Days' },
+                { key: '30days', label: 'Last 30 Days' },
+                { key: '90days', label: 'Last 90 Days' },
+                { key: 'custom', label: 'Custom' }
+              ].map(preset => (
+                <button
+                  key={preset.key}
+                  onClick={() => applyDatePreset(preset.key)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-manrope font-medium transition-colors ${
+                    datePreset === preset.key
+                      ? 'bg-wedding-primary text-white'
+                      : 'bg-wedding-cream text-wedding-main hover:bg-wedding-primary/10'
+                  }`}
+                  data-testid={`preset-${preset.key}`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            {(datePreset === 'custom' || (dateFrom && dateTo)) && (
+              <div className="flex items-center gap-2 ml-auto">
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => { setDateFrom(e.target.value); setDatePreset('custom'); }}
+                  className="px-3 py-1.5 border border-wedding-secondary rounded-lg text-sm font-manrope text-wedding-deep focus:border-wedding-primary focus:outline-none"
+                  data-testid="date-from"
+                />
+                <span className="font-manrope text-sm text-wedding-soft">to</span>
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => { setDateTo(e.target.value); setDatePreset('custom'); }}
+                  className="px-3 py-1.5 border border-wedding-secondary rounded-lg text-sm font-manrope text-wedding-deep focus:border-wedding-primary focus:outline-none"
+                  data-testid="date-to"
+                />
+              </div>
+            )}
+          </div>
+          {(dateFrom || dateTo) && (
+            <div className="mt-3 pt-3 border-t border-wedding-secondary/50 text-xs font-manrope text-wedding-soft">
+              Showing data {dateFrom ? `from ${new Date(dateFrom).toLocaleDateString()}` : ''} {dateTo ? `to ${new Date(dateTo).toLocaleDateString()}` : ''}
+              {` • ${displayInvites.length} invite(s), ${displayRsvps.length} RSVP(s)`}
+            </div>
+          )}
+        </div>
+
         {/* Top Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <div className="bg-wedding-primary/10 p-3 rounded-full w-fit mb-2"><Users className="w-6 h-6 text-wedding-primary" /></div>
             <p className="font-manrope text-sm text-wedding-soft mb-1">Total Invites</p>
-            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-total-invites">{stats?.total_invites || 0}</p>
+            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-total-invites">{filteredStats.total_invites}</p>
           </div>
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <div className="bg-wedding-primary/10 p-3 rounded-full w-fit mb-2"><Send className="w-6 h-6 text-wedding-primary" /></div>
             <p className="font-manrope text-sm text-wedding-soft mb-1">Emails Sent</p>
-            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-emails-sent">{stats?.emails_sent || 0}</p>
-            <p className="font-manrope text-xs text-wedding-soft mt-1">{stats?.total_invites > 0 ? Math.round(((stats?.emails_sent || 0) / stats.total_invites) * 100) : 0}% of invites</p>
+            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-emails-sent">{filteredStats.emails_sent}</p>
+            <p className="font-manrope text-xs text-wedding-soft mt-1">{filteredStats.total_invites > 0 ? Math.round((filteredStats.emails_sent / filteredStats.total_invites) * 100) : 0}% of invites</p>
           </div>
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <div className="bg-wedding-primary/10 p-3 rounded-full w-fit mb-2"><Eye className="w-6 h-6 text-wedding-primary" /></div>
             <p className="font-manrope text-sm text-wedding-soft mb-1">Invites Opened</p>
-            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-opened">{stats?.opened || 0}</p>
+            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-opened">{filteredStats.opened}</p>
             <p className="font-manrope text-xs text-wedding-soft mt-1">{openRate}% open rate</p>
           </div>
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <div className="bg-wedding-primary/10 p-3 rounded-full w-fit mb-2"><Mail className="w-6 h-6 text-wedding-primary" /></div>
             <p className="font-manrope text-sm text-wedding-soft mb-1">RSVPs</p>
-            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-rsvps">{stats?.total_rsvps || 0}</p>
+            <p className="font-playfair text-4xl font-semibold text-wedding-deep" data-testid="stat-rsvps">{filteredStats.total_rsvps}</p>
             <p className="font-manrope text-xs text-wedding-soft mt-1">{responseRate}% response rate</p>
           </div>
         </div>
@@ -189,7 +308,7 @@ const AdminAnalytics = () => {
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30 text-center">
             <p className="font-manrope text-sm text-wedding-soft mb-2 uppercase tracking-wider">Awaiting Response</p>
             <p className="font-playfair text-5xl font-semibold text-wedding-soft">
-              {(stats?.total_invites || 0) - (stats?.responded || 0)}
+              {filteredStats.total_invites - filteredStats.responded}
             </p>
           </div>
         </div>
@@ -229,7 +348,7 @@ const AdminAnalytics = () => {
           {/* Response Status Pie Chart */}
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <h3 className="font-playfair text-xl font-semibold text-wedding-deep mb-4">Response Status</h3>
-            {(stats?.total_invites || 0) === 0 ? (
+            {filteredStats.total_invites === 0 ? (
               <div className="h-64 flex items-center justify-center text-wedding-soft font-manrope">
                 No invites yet
               </div>
@@ -261,7 +380,7 @@ const AdminAnalytics = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <div className="bg-white rounded-xl p-6 shadow-lg border border-wedding-secondary/30">
             <h3 className="font-playfair text-xl font-semibold text-wedding-deep mb-4">Email Delivery Status</h3>
-            {(stats?.total_invites || 0) === 0 ? (
+            {filteredStats.total_invites === 0 ? (
               <div className="h-64 flex items-center justify-center text-wedding-soft font-manrope">
                 No invites yet
               </div>
@@ -323,8 +442,8 @@ const AdminAnalytics = () => {
           <div className="p-6 border-b border-wedding-secondary">
             <h3 className="font-playfair text-xl font-semibold text-wedding-deep">Individual Guest Tracking</h3>
           </div>
-          {invites.length === 0 ? (
-            <div className="p-12 text-center text-wedding-soft font-manrope">No guests yet</div>
+          {displayInvites.length === 0 ? (
+            <div className="p-12 text-center text-wedding-soft font-manrope">No guests in selected range</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -338,7 +457,7 @@ const AdminAnalytics = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {invites.map((invite) => (
+                  {displayInvites.map((invite) => (
                     <tr key={invite.id} className="border-b border-wedding-secondary/30 hover:bg-wedding-cream/50">
                       <td className="py-3 px-4">
                         <div className="font-manrope font-medium text-wedding-deep">{invite.name}</div>
