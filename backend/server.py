@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header, Request
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -157,6 +157,113 @@ async def create_invite(request: InviteRequest, username: str = Depends(verify_t
     await db.invites.insert_one(doc)
     logger.info(f"Invite created for {invite.name}")
     return invite
+
+
+@api_router.post("/admin/invites/bulk", response_model=List[Invite])
+async def bulk_create_invites(requests: List[InviteRequest], username: str = Depends(verify_token)):
+    """Admin only - Bulk create invites from CSV import"""
+    created_invites = []
+    for req in requests:
+        invite = Invite(**req.model_dump())
+        doc = invite.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        await db.invites.insert_one(doc)
+        created_invites.append(invite)
+    logger.info(f"Bulk created {len(created_invites)} invites")
+    return created_invites
+
+
+@api_router.post("/admin/invites/{invite_id}/send-email")
+async def send_invite_email(invite_id: str, request: Request, username: str = Depends(verify_token)):
+    """Admin only - Send invitation email to a specific guest"""
+    invite = await db.invites.find_one({"id": invite_id}, {"_id": 0})
+    if not invite:
+        raise HTTPException(status_code=404, detail="Invite not found")
+    
+    if not invite.get('email'):
+        raise HTTPException(status_code=400, detail="Guest has no email address")
+    
+    # Get frontend URL from request origin or use a default
+    body = await request.json()
+    frontend_url = body.get('frontend_url', 'https://your-wedding-site.com')
+    invite_url = f"{frontend_url}/{invite_id}"
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head><style>
+        body {{ font-family: Georgia, serif; line-height: 1.6; color: #4A5D45; background: #FAF9F6; margin: 0; padding: 0; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .card {{ background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }}
+        .header {{ background: #6B7F63; color: white; padding: 50px 30px; text-align: center; }}
+        .header h1 {{ margin: 0; font-size: 42px; font-style: italic; font-weight: 300; }}
+        .header p {{ margin: 10px 0 0 0; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.9; }}
+        .content {{ padding: 40px 30px; text-align: center; }}
+        .greeting {{ font-size: 28px; color: #4A5D45; margin-bottom: 20px; font-style: italic; }}
+        .message {{ font-size: 16px; color: #6B7F63; line-height: 1.8; margin-bottom: 30px; }}
+        .details {{ background: #F5F5F0; padding: 25px; border-radius: 8px; margin: 30px 0; }}
+        .details p {{ margin: 8px 0; color: #4A5D45; }}
+        .details .label {{ font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #8B9D83; margin-bottom: 5px; }}
+        .details .value {{ font-size: 18px; font-weight: 600; }}
+        .btn {{ display: inline-block; background: #8B9D83; color: white !important; padding: 15px 40px; text-decoration: none; border-radius: 30px; font-weight: 500; letter-spacing: 1px; margin: 20px 0; }}
+        .footer {{ padding: 20px 30px; text-align: center; color: #9BAA92; font-size: 12px; }}
+    </style></head>
+    <body>
+        <div class="container">
+            <div class="card">
+                <div class="header">
+                    <h1>You're Invited</h1>
+                    <p>Save the Date</p>
+                </div>
+                <div class="content">
+                    <p class="greeting">Dear {invite['name']},</p>
+                    <p class="message">
+                        With joyful hearts, we invite you to celebrate our wedding day. 
+                        Your presence would mean the world to us as we begin this new chapter together.
+                    </p>
+                    <div class="details">
+                        <div style="margin-bottom: 15px;">
+                            <div class="label">Date</div>
+                            <div class="value">Saturday, June 15, 2024</div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div class="label">Time</div>
+                            <div class="value">4:00 PM</div>
+                        </div>
+                        <div>
+                            <div class="label">Venue</div>
+                            <div class="value">The Garden Estate</div>
+                            <p style="margin: 5px 0; font-size: 14px; color: #8B9D83;">123 Celebration Lane, Beverly Hills, CA</p>
+                        </div>
+                    </div>
+                    <p class="message">
+                        Please RSVP at your earliest convenience so we can properly prepare for our special day.
+                    </p>
+                    <a href="{invite_url}" class="btn">View Invitation & RSVP</a>
+                </div>
+                <div class="footer">
+                    <p>With love,<br/>The Couple</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    
+    email_params = {
+        "from": SENDER_EMAIL,
+        "to": [invite['email']],
+        "subject": f"You're Invited to Our Wedding, {invite['name']}!",
+        "html": html_content
+    }
+    
+    try:
+        await asyncio.to_thread(resend.Emails.send, email_params)
+        logger.info(f"Invite email sent to {invite['email']}")
+        return {"success": True, "message": f"Invitation sent to {invite['email']}"}
+    except Exception as e:
+        logger.error(f"Failed to send invite email: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
 
 
 @api_router.delete("/admin/invites/{invite_id}")

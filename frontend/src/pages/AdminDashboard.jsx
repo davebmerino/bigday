@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2 } from 'lucide-react';
+import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -14,6 +14,9 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
+  const [sendingEmailId, setSendingEmailId] = useState(null);
+  const [csvImporting, setCsvImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState('');
   const [newGuest, setNewGuest] = useState({
     name: '',
     email: '',
@@ -87,6 +90,91 @@ const AdminDashboard = () => {
     navigator.clipboard.writeText(url);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleSendEmail = async (inviteId, guestEmail) => {
+    if (!guestEmail) {
+      alert('This guest has no email address. Please add one first.');
+      return;
+    }
+    if (!window.confirm(`Send invitation email to ${guestEmail}?`)) return;
+    
+    setSendingEmailId(inviteId);
+    try {
+      await axios.post(
+        `${API}/admin/invites/${inviteId}/send-email`,
+        { frontend_url: window.location.origin },
+        authHeader
+      );
+      alert(`Invitation sent successfully to ${guestEmail}!`);
+    } catch (err) {
+      console.error('Error sending email:', err);
+      alert(err.response?.data?.detail || 'Failed to send email');
+    } finally {
+      setSendingEmailId(null);
+    }
+  };
+
+  const handleCSVImport = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setCsvImporting(true);
+    setImportMessage('');
+
+    try {
+      const text = await file.text();
+      const lines = text.split('\n').filter(line => line.trim());
+      
+      if (lines.length < 2) {
+        setImportMessage('CSV file must have a header row and at least one data row');
+        setCsvImporting(false);
+        return;
+      }
+
+      // Parse header - expected: name, email, contact, number_of_guests, notes
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const invites = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.trim());
+        const invite = {
+          name: '',
+          email: '',
+          contact: '',
+          number_of_guests: 1,
+          notes: ''
+        };
+
+        headers.forEach((header, idx) => {
+          const value = values[idx] || '';
+          if (header === 'name') invite.name = value;
+          else if (header === 'email') invite.email = value;
+          else if (header === 'contact' || header === 'phone' || header === 'number') invite.contact = value;
+          else if (header === 'number_of_guests' || header === 'guests') invite.number_of_guests = parseInt(value) || 1;
+          else if (header === 'notes') invite.notes = value;
+        });
+
+        if (invite.name) invites.push(invite);
+      }
+
+      if (invites.length === 0) {
+        setImportMessage('No valid guests found in CSV');
+        setCsvImporting(false);
+        return;
+      }
+
+      await axios.post(`${API}/admin/invites/bulk`, invites, authHeader);
+      setImportMessage(`✓ Successfully imported ${invites.length} guest(s)`);
+      fetchData();
+    } catch (err) {
+      console.error('Error importing CSV:', err);
+      setImportMessage('Failed to import CSV. Please check the format.');
+    } finally {
+      setCsvImporting(false);
+      event.target.value = ''; // Reset file input
+      setTimeout(() => setImportMessage(''), 5000);
+    }
   };
 
   const totalComing = rsvps.reduce((sum, r) => {
@@ -245,6 +333,19 @@ const AdminDashboard = () => {
                                     <><Check className="w-3 h-3" /> Copied!</>
                                   ) : (
                                     <><Copy className="w-3 h-3" /> Copy Link</>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={() => handleSendEmail(invite.id, invite.email)}
+                                  disabled={sendingEmailId === invite.id || !invite.email}
+                                  className="flex items-center gap-1 px-3 py-1.5 bg-wedding-warm/10 text-wedding-warm rounded hover:bg-wedding-warm/20 transition-colors text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+                                  data-testid={`send-email-${invite.id}`}
+                                  title={!invite.email ? 'No email on file' : 'Send invitation email'}
+                                >
+                                  {sendingEmailId === invite.id ? (
+                                    <><Loader2 className="w-3 h-3 animate-spin" /> Sending...</>
+                                  ) : (
+                                    <><Send className="w-3 h-3" /> Send Email</>
                                   )}
                                 </button>
                                 <button
