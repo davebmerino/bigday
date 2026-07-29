@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send, BarChart3, Download } from 'lucide-react';
+import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send, BarChart3, Download, CheckCircle, Circle } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -84,6 +84,18 @@ const AdminDashboard = () => {
       fetchData();
     } catch (err) {
       console.error('Error deleting invite:', err);
+    }
+  };
+
+  const handleToggleMarkSent = async (id, currentStatus) => {
+    const action = currentStatus ? 'unmark' : 'mark';
+    if (!window.confirm(`${action === 'mark' ? 'Mark this invite as sent?' : 'Unmark this invite as sent?'} Use this to track invites you sent manually (SMS, WhatsApp, in person, etc.)`)) return;
+    try {
+      await axios.patch(`${API}/admin/invites/${id}/mark-sent`, {}, authHeader);
+      fetchData();
+    } catch (err) {
+      console.error('Error toggling mark sent:', err);
+      alert('Failed to update status');
     }
   };
 
@@ -504,8 +516,8 @@ const AdminDashboard = () => {
                                   </span>
                                 )}
                                 {invite.email_sent && (
-                                  <span className="inline-flex items-center gap-1 text-xs text-wedding-soft" title={invite.email_sent_at ? `Sent: ${new Date(invite.email_sent_at).toLocaleDateString()}` : ''}>
-                                    <Send className="w-3 h-3" /> Email sent
+                                  <span className="inline-flex items-center gap-1 text-xs text-wedding-soft" title={invite.email_sent_at ? `Sent: ${new Date(invite.email_sent_at).toLocaleDateString()}${invite.manually_marked ? ' (manually marked)' : ''}` : ''}>
+                                    <Send className="w-3 h-3" /> {invite.manually_marked ? 'Marked sent' : 'Email sent'}
                                   </span>
                                 )}
                                 {invite.opened_count > 0 && (
@@ -539,6 +551,22 @@ const AdminDashboard = () => {
                                     <><Loader2 className="w-3 h-3 animate-spin" /> Sending...</>
                                   ) : (
                                     <><Send className="w-3 h-3" /> Send Email</>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={() => handleToggleMarkSent(invite.id, invite.email_sent)}
+                                  className={`flex items-center gap-1 px-3 py-1.5 rounded transition-colors text-sm font-medium ${
+                                    invite.email_sent
+                                      ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                                      : 'bg-wedding-soft/10 text-wedding-soft hover:bg-wedding-soft/20'
+                                  }`}
+                                  data-testid={`mark-sent-${invite.id}`}
+                                  title={invite.email_sent ? 'Unmark as sent' : 'Mark as sent (for invites sent manually via SMS, WhatsApp, etc.)'}
+                                >
+                                  {invite.email_sent ? (
+                                    <><CheckCircle className="w-3 h-3" /> Sent</>
+                                  ) : (
+                                    <><Circle className="w-3 h-3" /> Mark Sent</>
                                   )}
                                 </button>
                                 <button

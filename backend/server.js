@@ -225,6 +225,42 @@ app.delete('/api/admin/invites/:id', verifyToken, async (req, res) => {
   }
 });
 
+// Toggle mark as sent (Admin) - for manually-sent invites
+app.patch('/api/admin/invites/:id/mark-sent', verifyToken, async (req, res) => {
+  try {
+    const invite = await db.collection('invites').findOne(
+      { id: req.params.id },
+      { projection: { _id: 0 } }
+    );
+    if (!invite) {
+      return res.status(404).json({ detail: 'Invite not found' });
+    }
+    
+    const newStatus = !invite.email_sent;
+    const updateFields = {
+      email_sent: newStatus,
+      manually_marked: newStatus  // Track that this was manually marked (not sent via email)
+    };
+    
+    if (newStatus) {
+      updateFields.email_sent_at = new Date().toISOString();
+    } else {
+      updateFields.email_sent_at = null;
+    }
+    
+    await db.collection('invites').updateOne(
+      { id: req.params.id },
+      { $set: updateFields }
+    );
+    
+    console.log(`✓ Invite ${req.params.id} marked as ${newStatus ? 'sent' : 'not sent'}`);
+    res.json({ success: true, email_sent: newStatus });
+  } catch (err) {
+    console.error('Error toggling mark as sent:', err);
+    res.status(500).json({ detail: err.message });
+  }
+});
+
 // Generate invite email HTML
 function generateInviteEmailHTML(guestName, inviteUrl) {
   return `
@@ -316,7 +352,7 @@ app.post('/api/admin/invites/:id/send-email', verifyToken, async (req, res) => {
     // Update invite with email sent status
     await db.collection('invites').updateOne(
       { id: req.params.id },
-      { $set: { email_sent: true, email_sent_at: new Date().toISOString() } }
+      { $set: { email_sent: true, email_sent_at: new Date().toISOString(), manually_marked: false } }
     );
     
     console.log(`✓ Invite email sent to ${invite.email}`);
