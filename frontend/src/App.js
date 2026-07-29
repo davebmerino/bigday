@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import RSVP from "./pages/RSVP";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminAnalytics from "./pages/AdminAnalytics";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/rsvp" element={<RSVP />} />
           <Route path="/adminlogin" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/analytics" element={<AdminAnalytics />} />
           <Route path="/:id" element={<Landing />} />
         </Routes>
       </BrowserRouter>

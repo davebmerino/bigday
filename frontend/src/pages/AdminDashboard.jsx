@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send } from 'lucide-react';
+import { Heart, LogOut, Users, Mail, Plus, Copy, Trash2, Check, X, Loader2, Upload, Send, BarChart3 } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -222,14 +222,24 @@ const AdminDashboard = () => {
               <Heart className="w-6 h-6 text-wedding-primary fill-wedding-primary" />
               <span className="font-playfair text-xl font-semibold text-wedding-deep">Admin Dashboard</span>
             </div>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-wedding-main hover:text-wedding-primary transition-colors font-manrope text-sm"
-              data-testid="logout-button"
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => navigate('/admin/analytics')}
+                className="flex items-center gap-2 text-wedding-main hover:text-wedding-primary transition-colors font-manrope text-sm"
+                data-testid="analytics-link"
+              >
+                <BarChart3 className="w-4 h-4" />
+                Analytics
+              </button>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-wedding-main hover:text-wedding-primary transition-colors font-manrope text-sm"
+                data-testid="logout-button"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
