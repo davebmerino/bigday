@@ -17,6 +17,8 @@ const AdminDashboard = () => {
   const [sendingEmailId, setSendingEmailId] = useState(null);
   const [csvImporting, setCsvImporting] = useState(false);
   const [importMessage, setImportMessage] = useState('');
+  const [sendingAll, setSendingAll] = useState(false);
+  const [sendAllMessage, setSendAllMessage] = useState('');
   const [newGuest, setNewGuest] = useState({
     name: '',
     email: '',
@@ -82,6 +84,34 @@ const AdminDashboard = () => {
       fetchData();
     } catch (err) {
       console.error('Error deleting invite:', err);
+    }
+  };
+
+  const handleSendAll = async () => {
+    const guestsWithEmail = invites.filter(i => i.email && !i.email_sent);
+    if (guestsWithEmail.length === 0) {
+      alert('No guests to send emails to. All guests either have no email or already received an invite.');
+      return;
+    }
+    if (!window.confirm(`Send invitation emails to ${guestsWithEmail.length} guest(s)? This may take a few moments.`)) return;
+
+    setSendingAll(true);
+    setSendAllMessage('');
+    try {
+      const response = await axios.post(
+        `${API}/admin/invites/send-all`,
+        { frontend_url: window.location.origin, only_unsent: true },
+        authHeader
+      );
+      const { sent, failed } = response.data;
+      setSendAllMessage(`✓ Sent ${sent} invitation(s)${failed > 0 ? `, ${failed} failed` : ''}`);
+      fetchData();
+    } catch (err) {
+      console.error('Error sending all emails:', err);
+      setSendAllMessage('Failed to send emails. Please try again.');
+    } finally {
+      setSendingAll(false);
+      setTimeout(() => setSendAllMessage(''), 8000);
     }
   };
 
@@ -312,15 +342,27 @@ const AdminDashboard = () => {
                             </td>
                             <td className="py-3 px-4 font-manrope text-wedding-main">{invite.number_of_guests}</td>
                             <td className="py-3 px-4">
-                              {invite.has_responded ? (
-                                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
-                                  <Check className="w-3 h-3" /> Responded
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-wedding-warm/20 text-wedding-warm text-xs font-medium">
-                                  Pending
-                                </span>
-                              )}
+                              <div className="flex flex-col gap-1">
+                                {invite.has_responded ? (
+                                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium w-fit">
+                                    <Check className="w-3 h-3" /> Responded
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-wedding-warm/20 text-wedding-warm text-xs font-medium w-fit">
+                                    Pending
+                                  </span>
+                                )}
+                                {invite.email_sent && (
+                                  <span className="inline-flex items-center gap-1 text-xs text-wedding-soft" title={invite.email_sent_at ? `Sent: ${new Date(invite.email_sent_at).toLocaleDateString()}` : ''}>
+                                    <Send className="w-3 h-3" /> Email sent
+                                  </span>
+                                )}
+                                {invite.opened_count > 0 && (
+                                  <span className="inline-flex items-center gap-1 text-xs text-wedding-soft" title={invite.last_opened ? `Last: ${new Date(invite.last_opened).toLocaleString()}` : ''}>
+                                    👁 Opened {invite.opened_count}x
+                                  </span>
+                                )}
+                              </div>
                             </td>
                             <td className="py-3 px-4">
                               <div className="flex gap-2">
